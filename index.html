@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VeilPay — private payment links for BNB Chain</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0b0e11;color:#eaecef;margin:0;padding:32px}
+main{max-width:760px;margin:auto}h1{color:#f0b90b}.card{background:#161a1e;border:1px solid #2b3139;border-radius:14px;padding:20px;margin:16px 0}
+label{display:block;margin:12px 0 4px}input,select{width:100%;padding:10px;border-radius:8px;border:1px solid #2b3139;background:#0b0e11;color:#fff;box-sizing:border-box}
+button{background:#f0b90b;color:#111;border:0;padding:12px 18px;border-radius:10px;font-weight:700;cursor:pointer;margin-top:16px}
+pre{white-space:pre-wrap;word-break:break-word;background:#0b0e11;padding:14px;border-radius:10px}
+.small{color:#9aa4b2;font-size:.92em}
+</style></head><body><main>
+<h1>VeilPay</h1>
+<p>Private payment links &amp; payroll batches for BNB Chain. Create a redacted invoice receipt: the public view shows a commitment, not the amount or full recipient.</p>
+<p class="small">Prototype for the BNB Privacy Hackathon. Client-side only — no wallet connection, no transaction, no funds move. Wallet signing stays with the user.</p>
+<div class="card">
+<label>Recipient BNB Chain address</label><input id="recipient" value="0x1111111111111111111111111111111111111111">
+<label>Amount</label><input id="amount" type="number" step="any" value="0.5">
+<label>Currency</label><select id="currency"><option>BNB</option><option>USDT</option><option>USDC</option></select>
+<label><input type="checkbox" id="hideAmount" checked style="width:auto"> Hide amount (commitment only)</label>
+<label><input type="checkbox" id="hideRecipient" checked style="width:auto"> Hide full recipient</label>
+<label><input type="checkbox" id="fresh" checked style="width:auto"> Fresh address per invoice</label>
+<button id="go">Create private receipt</button>
+<pre id="out">Your redacted receipt will appear here.</pre>
+</div>
+<div class="card"><h2>Why privacy?</h2><p>On a public chain, a salary or supplier payment reveals amount, counterparty and timing forever. VeilPay's flow separates the private invoice (shared only with the payee) from the public commitment (safe to post), so teams can prove a payment was prepared without broadcasting payroll.</p></div>
+</main>
+<script type="module">
+import { buildReceipt } from "./logic.js";
+document.getElementById("go").onclick = () => {
+  try {
+    const r = buildReceipt({
+      recipient: recipient.value, amount: amount.value, currency: currency.value,
+      hideAmount: hideAmount.checked, hideRecipient: hideRecipient.checked, useFreshAddress: fresh.checked,
+    }, crypto.randomUUID());
+    out.textContent = JSON.stringify(r, null, 2);
+  } catch (e) { out.textContent = "⚠ " + e.message; }
+};
+</script></body></html>
